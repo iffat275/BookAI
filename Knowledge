@@ -1,0 +1,58 @@
+import static spark.Spark.*;
+import com.google.gson.Gson;
+import java.util.*;
+
+class Book {
+    public Long id;
+    public String title;
+    public String author;
+    public String genre;
+    
+    public Book(Long id, String title, String author, String genre) {
+        this.id = id;
+        this.title = title;
+        this.author = author;
+        this.genre = genre;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        port(5000);
+        
+        List<Book> books = Arrays.asList(
+            new Book(1L, "Clean Code", "Robert Martin", "Programming"),
+            new Book(2L, "Design Patterns", "Gang of Four", "Programming"),
+            new Book(3L, "The Great Gatsby", "F. Scott Fitzgerald", "Fiction")
+        );
+        
+        Gson gson = new Gson();
+        
+        // Test endpoint
+        get("/api/test", (req, res) -> {
+            return "Backend is working! 🎉";
+        });
+        
+        // Search books
+        get("/api/books/search", (req, res) -> {
+            String query = req.queryParams("query");
+            if (query == null) query = "";
+            
+            List<Book> results = new ArrayList<>();
+            for (Book book : books) {
+                if (book.title.toLowerCase().contains(query.toLowerCase())) {
+                    results.add(book);
+                }
+            }
+            
+            res.type("application/json");
+            return gson.toJson(results);
+        });
+        
+        // CORS headers
+        after((req, res) -> {
+            res.header("Access-Control-Allow-Origin", "*");
+            res.header("Access-Control-Allow-Methods", "GET");
+        });
+    }
+}
